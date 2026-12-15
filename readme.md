@@ -1,3 +1,18 @@
+# votingAPP
+it consists of the code. all the three microserives files. 
+
+
+I created the empty repo "votingAPP" in git and linked it to my workspace. using commands
+
+git init -b main   # to initiate and create main branch
+git add .           # adding all the files to stagging area
+git commit -m "sharing all my code and worked files"    #commiting all the code to local repo
+git remote add origin <repo link>       #adding remote repo link to this local repo
+git push -u origin main         # to push code to the remote repo. 
+
+
+
+
 Day 01: Project Setup, Containerization & Architecture Analysis
 • Repository Setup: Cloned the distributed voting application from the Docker Samples Example Voting App repository and organized the core microservices (vote, worker, result, and healthchecks) into the local workspace.
 • Initial Deployment & Architecture Review: Deployed the multi-container stack locally using Docker Compose to analyze service communication (Python frontend, Redis queue, .NET worker, PostgreSQL database, and Node.js results app) and identify configuration gaps.
