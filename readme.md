@@ -1,10 +1,10 @@
-# votingAPP
+# VotingAPP
 it consists of the code. all the three microserives files. 
 
 
 I created the empty repo "votingAPP" in git and linked it to my workspace. using commands
 
-git init -b main   # to initiate and create main branch
+git init -b main    # to initiate and create main branch
 git add .           # adding all the files to stagging area
 git commit -m "sharing all my code and worked files"    #commiting all the code to local repo
 git remote add origin <repo link>       #adding remote repo link to this local repo
