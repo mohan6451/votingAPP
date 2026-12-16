@@ -8,6 +8,9 @@ RUN npm ci --omit=dev --cache /tmp/.npm && rm -rf /tmp/.npm
 
 # stage-2
 FROM alpine:3.25
+LABEL project="voting_app" \
+      component="result" \
+      createdBy="mohan"
 RUN apk add --no-cache nodejs tini curl && \
     rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx /opt/yarn* /usr/local/bin/yarn /usr/local/bin/yarnpkg && \
     addgroup -S voter && adduser -S voter -G voter
@@ -18,11 +21,6 @@ COPY views ./views
 
 EXPOSE 3000
 ENV PORT=3000
-
-LABEL project="voting_app" \
-      component="result" \
-      createdBy="mohan"
-
 
 USER voter
 ENTRYPOINT ["/sbin/tini", "--"]

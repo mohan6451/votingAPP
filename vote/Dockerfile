@@ -2,22 +2,24 @@
 FROM python:3.15.3-alpine AS build
 WORKDIR /app
 COPY requirements.txt ./requirements.txt
-RUN pip3 install --prefix=/requiredlib -r requirements.txt
+RUN pip3 install --no-cache-dir --prefix=/requiredlib -r requirements.txt
 
 
 #stage-2
 FROM python:3.15.3-alpine 
-RUN addgroup -S voter && adduser -S voter -G voter
-WORKDIR /app
-RUN apk add --no-cache curl
-COPY --chown=voter:voter app.py ./
-COPY --chown=voter:voter templates ./templates
-COPY --chown=voter:voter static ./static
-ENV PORT=4000
-EXPOSE 4000
 LABEL project="voting_app" \
         component="vote" \
         createdBy="mohan"
+RUN addgroup -S voter && adduser -S voter -G voter
+RUN apk add --no-cache curl
+WORKDIR /app
+COPY --chown=voter:voter app.py ./
+COPY --chown=voter:voter templates ./templates
+COPY --chown=voter:voter static ./static
+ENV PORT=4000 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+EXPOSE 4000
 COPY --from=build /requiredlib /usr/local 
 USER voter
 CMD ["gunicorn", "app:app", "-b", "0.0.0.0:4000", "--log-file", "-", "--access-logfile", "-", "--workers", "4", "--keep-alive", "0"]
