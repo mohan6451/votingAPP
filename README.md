@@ -111,3 +111,5 @@ docker compose logs --timestamps > logs/votingapp_logs.txt
 1. **Console vs. Log File Separation:** Piping `docker build` directly into `tee` flooded the terminal. Kept `| tee -a "$logfile"` inside the `log()` helper function for clean milestone output while redirecting verbose Docker output with `>> "$logfile" 2>&1`.
 2. **Safe Teardown Logic:** Prevented premature script exits (`exit 1`) in `decommissionscript.sh` when `docker compose down` had already removed all containers, ensuring image cleanup (`docker rmi`) still executes cleanly.
 3. **Enforcing Linux Line Endings (`LF`):** Configured `.gitattributes` (`*.sh text eol=lf`) to prevent Windows `CRLF` characters from breaking script execution in Linux containers.
+
+
