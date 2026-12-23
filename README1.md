@@ -1,56 +1,64 @@
-# VotingAPP
-it consists of the code. all the three microserives files. 
+day 4:
 
+built the terraform state file
+understand the structure, uses of tfstate file, 
+structure: provider, resources either by harshicrop or module, data modules. 
 
-I created the empty repo "votingAPP" in git and linked it to my workspace. using commands
+moved the statefile to remote. to remove the hurdle of single statefile using s3 bucket and statelock. 
 
-git init -b main    # to initiate and create main branch
-git add .           # adding all the files to stagging area
-git commit -m "sharing all my code and worked files"    #commiting all the code to local repo
-git remote add origin <repo link>       #adding remote repo link to this local repo
-git push -u origin main         # to push code to the remote repo. 
+built the bootstrap statefile in s3 and infra and moved the tf statefile to s3. 
 
 
 
 
-Day 01: Project Setup, Containerization & Architecture Analysis
-• Repository Setup: Cloned the distributed voting application from the Docker Samples Example Voting App repository and organized the core microservices (vote, worker, result, and healthchecks) into the local workspace.
-• Initial Deployment & Architecture Review: Deployed the multi-container stack locally using Docker Compose to analyze service communication (Python frontend, Redis queue, .NET worker, PostgreSQL database, and Node.js results app) and identify configuration gaps.
-Challenges & Solutions:
-1. Missing Healthcheck Script: The initial container startup failed because the standalone healthchecks directory was omitted from the workspace. Identified the root cause via container logs, copied the missing healthcheck script into the workspace, and mounted it properly.
+# 🗳️ votingAPP — Containerized Microservices & DevOps Automation
 
-![alt text](image.png)
+A containerized 3-tier distributed voting application (`vote`, `worker`, `result`, `redis`, and `postgres`), hardened, optimized, and automated using industry DevOps best practices.
 
-2. Securing Hardcoded Database Credentials: Replaced plain-text PostgreSQL credentials in docker-compose.yml with Docker Secrets. After switching to secrets, the database healthcheck failed due to an empty POSTGRES_PASSWORD variable. Updated the healthcheck script to read credentials dynamically from POSTGRES_PASSWORD_FILE (/run/secrets/postgres_password), restoring full stack health.
+![Docker](https://shields.io)
+![Bash](https://shields.io)
+![PostgreSQL](https://shields.io)
+![Redis](https://shields.io)
 
-![alt text](image-1.png)
+> **Building in Public:** Follow my daily progress and DevOps learnings for this project on [LinkedIn](https://www.linkedin.com/in/mohanrajuk/).
 
+---
 
-![alt text](image-2.png)
+## 📑 Table of Contents
+- [Architecture](#️-architecture)
+- [Quick Start](#-quick-start)
+- [Repository Strategy (3-Repo Policy)](#-repository-strategy-3-repo-policy)
+- [Daily Build Log & Troubleshooting](#-daily-build-log--troubleshooting)
+  - [Day 01: Project Setup & Docker Secrets](#day-01-project-setup-containerization--architecture-analysis)
+  - [Day 02: Dockerfile & Compose Optimization](#day-02-dockerfile--compose-optimization)
+  - [Day 03: Lifecycle Automation with Bash](#day-03-lifecycle-automation-with-bash-scripting--logging)
+- [Acknowledgments](#-acknowledgments)
 
-Repository Strategy (3-Repo Policy):
-Defined a clean separation of concerns across three repositories for production deployment:
-1. Application Repository: Application source code, Dockerfiles, and CI pipelines (.github/workflows/ci.yaml).
-2. Infrastructure Repository: Terraform configurations for provisioning cloud resources.
-3. GitOps Manifest Repository: Kubernetes manifests and ArgoCD configuration (argocd.yaml) for continuous delivery.
+---
 
+## 🏗️ Architecture
 
-Day 2: Dockerfile & Compose Optimization
+![Architecture Diagram](architecture.png)
 
-Optimized the Dockerfiles by implementing industry best practices:
-1. Used lightweight official base images (Alpine) to minimize image size.
-2. Enhanced container security by configuring a non-root user.
-3. Implemented multi-stage builds to separate build dependencies from the final runtime environment.
-4. Added metadata LABELs and documented network ports using EXPOSE.
-5. Replaced hardcoded credentials with Docker Secrets.
-6. Structured Dockerfile layers strategically to leverage build caching and reduce build times.
+* **Vote Frontend (`vote`):** Python web interface for casting votes, pushed into Redis.
+* **In-Memory Queue (`redis`):** Decouples frontend traffic from database writes.
+* **Background Worker (`worker`):** .NET service that consumes votes from Redis and writes to PostgreSQL.
+* **Database (`postgres`):** Persistent storage secured with **Docker Secrets**.
+* **Results Dashboard (`result`):** Node.js app displaying real-time vote counts.
 
-![alt text](image-3.png)
+---
 
-Challenges & Solutions:
-1. Port Permissions with Non-Root User: Running as a non-root user restricts access to privileged ports below 1024. Resolved this by reconfiguring the application to listen on unprivileged ports above 1024 (e.g., 8080).
-2. Layer Caching Order: Reordered instructions so that frequently modified application code sits at the bottom of the Dockerfile, preserving cached dependency layers during rebuilds.
-3. Stale Cache During Updates: Certain image updates were not reflecting due to cached layers. Resolved this by forcing clean rebuilds using docker compose build --no-cache.
-4. Build Failure from Target Mismatch: The vote service in docker-compose.yaml specified target: dev, which caused the build to fail after removing the development stage. Removed the unnecessary target directive to streamline the configuration for production reuse.
+## 🚀 Quick Start
 
-![alt text](image-4.png)
+### Prerequisites
+* **Docker Engine** & **Docker Compose** installed
+* **Linux / macOS / WSL2** (for running `.sh` automation scripts)
+
+### 1. Clone & Configure Secrets
+```bash
+git clone https://github.com
+cd votingAPP
+
+# Create the PostgreSQL secret file required by Docker Compose
+mkdir -p secrets
+echo "your_secure_password" > secrets/postgres_password.txt
